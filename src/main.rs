@@ -1,16 +1,5 @@
-mod body_ui;
-mod models;
-mod sat_config;
-mod setup;
-mod sim;
-mod vector_utils;
-mod widgets;
-
-use setup::setup_simulation;
-
 use macroquad::prelude::*;
-
-use crate::{models::SimConfig, sim::run_sim};
+use rust_orbits::{models::SimConfig, setup::setup_simulation, sim::run_sim};
 
 fn window_conf() -> Conf {
     Conf {

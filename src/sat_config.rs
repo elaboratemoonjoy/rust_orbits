@@ -26,7 +26,7 @@ fn draw_xy_axis() {
     );
 }
 
-pub async fn configure_sattelite(planet: Body) -> Body {
+pub async fn configure_sattelite(planet: Body, satellite: Body) -> Body {
     let offset = Vec2 {
         x: screen_width() / 2.0,
         y: screen_height() / 2.0,
@@ -34,13 +34,14 @@ pub async fn configure_sattelite(planet: Body) -> Body {
     let radius: f64 = 100.0;
     let ratio = planet.radius / radius;
 
-    let mut name: String = "New Satellite".to_owned();
-    let mut sat_radius: f64 = 0.0;
-    let mut sat_mass: f64 = 0.0;
-    let mut current_colour: Color = PURPLE;
     let mut angle: f32 = 0.0;
-    let mut altitude: f64 = radius.clone();
-    let mut speed: f64 = 7800.0;
+
+    let mut name = satellite.name;
+    let mut sat_radius = satellite.radius;
+    let mut sat_mass = satellite.mass;
+    let mut current_colour: Color = satellite.colour;
+    let mut altitude = (satellite.pos - planet.pos).length();
+    let mut speed = satellite.vel.length();
 
     let mut save = false;
 
@@ -140,7 +141,7 @@ pub async fn configure_sattelite(planet: Body) -> Body {
 
         if save {
             return Body::new(
-                "test".to_owned(),
+                name.to_owned(),
                 (sat_pos + planet.pos).into(),
                 ((sat_rot.normalize() * speed) + planet.vel).into(),
                 sat_radius,

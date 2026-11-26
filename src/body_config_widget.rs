@@ -2,18 +2,18 @@ use std::ops::RangeInclusive;
 
 use egui_macroquad::egui::{self, Response, Ui, Widget};
 
-use crate::models::Body;
+use crate::models::BodyConfig;
 
-pub struct CelestialBody<'a> {
-    body: &'a mut Body,
+pub struct BodyConfigWidget<'a> {
+    body: &'a mut BodyConfig,
 }
-impl<'a> CelestialBody<'a> {
-    pub fn from_body(body: &'a mut Body) -> Self {
+impl<'a> BodyConfigWidget<'a> {
+    pub fn from_body(body: &'a mut BodyConfig) -> Self {
         Self { body: body }
     }
 }
 
-impl<'a> Widget for CelestialBody<'a> {
+impl<'a> Widget for BodyConfigWidget<'a> {
     fn ui(self, ui: &mut Ui) -> Response {
         egui::Frame::NONE
             .fill(egui::Color32::DARK_GRAY)
