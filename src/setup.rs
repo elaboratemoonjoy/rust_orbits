@@ -1,10 +1,10 @@
 use egui_macroquad::egui::{self};
 use macroquad::prelude::*;
 
-use crate::body_config_widget::BodyConfigWidget;
 use crate::models::SimConfig;
 use crate::models::{BodyConfig, SetupConfig};
-use crate::widgets::action_button;
+use crate::ui::action_button::action_button;
+use crate::ui::body_config_widget::BodyConfigWidget;
 
 const SPACEBLUE: Color = Color::new(0.00, 0.00, 0.05, 1.00);
 
@@ -87,9 +87,12 @@ pub async fn setup_simulation() -> SimConfig {
                 ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {
                     // Create rows for each body
                     for i in 0..setup_config.bodies.len() {
-                        ui.add(BodyConfigWidget::from_body(&mut setup_config.bodies[i]));
+                        ui.add(BodyConfigWidget {
+                            bodies: &mut setup_config.bodies,
+                            body_id: &mut (i as u64),
+                        });
                     }
-
+                    // &mut setup_config.bodies[i], 1)
                     ui.add(action_button(
                         egui::RichText::new("Add New")
                             .size(25.0)
