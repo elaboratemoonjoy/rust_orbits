@@ -66,6 +66,10 @@ pub async fn run_sim(config: SimConfig) {
                         continue;
                     }
 
+                    if target.pos == body_pos {
+                        continue;
+                    }
+
                     let dir = target.pos - body_pos;
 
                     let r = dir.length();

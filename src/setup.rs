@@ -13,7 +13,7 @@ fn default_bodies() -> Vec<BodyConfig> {
     bodies.push(BodyConfig::new(
         "Earth".to_owned(),
         DVec2 { x: 0.0, y: 0.0 },
-        DVec2 { x: 8000.0, y: 0.0 },
+        DVec2 { x: 0.0, y: 0.0 },
         6.371e6,
         BLUE,
         5.972e24,
