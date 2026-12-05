@@ -38,7 +38,6 @@ impl<'a> Widget for BodyConfigWidget<'a> {
             .inner_margin(5)
             .corner_radius(5)
             .show(ui, |ui| {
-                ui.allocate_space(egui::vec2(ui.available_width(), 0.0));
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut body.name)
@@ -62,17 +61,8 @@ impl<'a> Widget for BodyConfigWidget<'a> {
                             .speed(1.0),
                     );
 
-                    let mut current_velocity = body.vel.length();
-                    ui.label("Velocity");
-                    ui.add(
-                        egui::DragValue::new(&mut current_velocity)
-                            .update_while_editing(false)
-                            .speed(1.0)
-                            .range(RangeInclusive::new(0, i32::MAX)),
-                    );
-                    if current_velocity != body.vel.length() {
-                        body.vel = body.vel.normalize() * current_velocity;
-                    }
+                    let current_velocity = body.vel.length();
+                    ui.label(&format!("Velocity {}", current_velocity));
 
                     let current_colour = body.colour;
                     let mut selected_rgb = [current_colour.r, current_colour.g, current_colour.b];

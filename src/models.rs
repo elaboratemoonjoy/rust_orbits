@@ -24,6 +24,7 @@ pub struct BodyConfig {
 
 impl BodyConfig {
     pub fn new(
+        id: Option<u64>,
         name: String,
         pos: DVec2,
         vel: DVec2,
@@ -33,7 +34,7 @@ impl BodyConfig {
         reference_body_id: Option<u64>,
     ) -> Self {
         Self {
-            id: NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed),
+            id: id.unwrap_or_else(|| NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed)),
             name,
             pos,
             vel,
@@ -52,7 +53,7 @@ impl Default for BodyConfig {
             id: NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed),
             name: "Rename me".to_owned(),
             pos: Default::default(),
-            vel: Default::default(),
+            vel: DVec2::ZERO,
             radius: Default::default(),
             colour: Default::default(),
             mass: Default::default(),

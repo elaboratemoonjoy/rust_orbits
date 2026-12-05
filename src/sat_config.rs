@@ -1,7 +1,9 @@
+use std::todo;
+
 use egui_macroquad::egui::{self, emath::Numeric};
 use macroquad::prelude::*;
 
-use crate::models::Body;
+use crate::models::BodyConfig;
 use crate::vector_utils;
 use vector_utils::draw_vector_arrow;
 
@@ -26,7 +28,7 @@ fn draw_xy_axis() {
     );
 }
 
-pub async fn configure_sattelite(planet: Body, satellite: Body) -> Body {
+pub async fn configure_sattelite(planet: BodyConfig, satellite: BodyConfig) -> BodyConfig {
     let offset = Vec2 {
         x: screen_width() / 2.0,
         y: screen_height() / 2.0,
@@ -140,13 +142,19 @@ pub async fn configure_sattelite(planet: Body, satellite: Body) -> Body {
         );
 
         if save {
-            return Body::new(
+            let sat_pos_abs = DVec2 {
+                x: (radius + altitude + planet.radius) * angle.to_f64().to_radians().cos(),
+                y: (radius + altitude + planet.radius) * -angle.to_f64().to_radians().sin(),
+            };
+            return BodyConfig::new(
+                Some(satellite.id),
                 name.to_owned(),
-                (sat_pos + planet.pos).into(),
-                ((sat_rot.normalize() * speed) + planet.vel).into(),
+                sat_pos_abs,
+                (sat_rot.normalize_or_zero() * speed) + planet.vel,
                 sat_radius,
                 PURPLE,
                 sat_mass,
+                satellite.reference_body_id,
             );
         }
 
