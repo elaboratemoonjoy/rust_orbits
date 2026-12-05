@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     sync::atomic::{AtomicU64, Ordering},
     vec,
 };
@@ -9,9 +10,12 @@ const G: f64 = 6.67430e-11;
 
 static NEXT_BODY_ID: AtomicU64 = AtomicU64::new(0);
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct BodyId(pub u64);
+
 #[derive(Clone, Debug)]
 pub struct BodyConfig {
-    pub id: u64,
+    pub id: BodyId,
     pub name: String,
     pub pos: DVec2,
     pub vel: DVec2,
@@ -19,22 +23,22 @@ pub struct BodyConfig {
     pub colour: Color,
     pub mass: f64,
     pub grav_param: f64,
-    pub reference_body_id: Option<u64>,
+    pub reference_body_id: Option<BodyId>,
 }
 
 impl BodyConfig {
     pub fn new(
-        id: Option<u64>,
+        id: Option<BodyId>,
         name: String,
         pos: DVec2,
         vel: DVec2,
         radius: f64,
         colour: Color,
         mass: f64,
-        reference_body_id: Option<u64>,
+        reference_body_id: Option<BodyId>,
     ) -> Self {
         Self {
-            id: id.unwrap_or_else(|| NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed)),
+            id: id.unwrap_or_else(|| BodyId(NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed))),
             name,
             pos,
             vel,
@@ -50,7 +54,7 @@ impl BodyConfig {
 impl Default for BodyConfig {
     fn default() -> Self {
         Self {
-            id: NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed),
+            id: BodyId(NEXT_BODY_ID.fetch_add(1, Ordering::Relaxed)),
             name: "Rename me".to_owned(),
             pos: Default::default(),
             vel: DVec2::ZERO,
@@ -114,7 +118,7 @@ impl Default for Body {
 impl From<BodyConfig> for Body {
     fn from(body_config: BodyConfig) -> Self {
         Self {
-            id: body_config.id,
+            id: body_config.id.0,
             name: body_config.name,
             pos: body_config.pos,
             vel: body_config.vel,
@@ -137,13 +141,11 @@ impl From<SetupConfig> for SimConfig {
     fn from(setup: SetupConfig) -> Self {
         let mut sim_bodies: Vec<Body> = vec![];
 
-        for setup_body in &setup.bodies {
+        for setup_body in setup.bodies.values() {
             let mut body = Body::from(setup_body.clone());
 
             if let Some(reference_body_id) = setup_body.reference_body_id {
-                if let Some(reference_body) =
-                    setup.bodies.iter().find(|x| x.id == reference_body_id)
-                {
+                if let Some(reference_body) = setup.bodies.get(&reference_body_id) {
                     body.pos += reference_body.pos;
                     body.vel += reference_body.vel;
                 }
@@ -164,7 +166,7 @@ impl From<SetupConfig> for SimConfig {
 pub struct SetupConfig {
     pub timewarp: f64,
     pub physics_hz: f64,
-    pub bodies: Vec<BodyConfig>,
+    pub bodies: HashMap<BodyId, BodyConfig>,
 }
 
 pub struct Star {

@@ -14,11 +14,11 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let planet = BodyConfig::new(
-        Some(0),
+    let earth = BodyConfig::new(
+        None,
         "Earth".to_owned(),
         DVec2 { x: 0.0, y: 0.0 },
-        DVec2 { x: 8000.0, y: 0.0 },
+        DVec2::ZERO,
         6.371e6,
         BLUE,
         5.972e24,
@@ -26,7 +26,7 @@ async fn main() {
     );
 
     let satellite = BodyConfig::new(
-        Some(1),
+        None,
         "Sattelite".to_owned(),
         DVec2 {
             x: 0.0,
@@ -36,9 +36,9 @@ async fn main() {
         2.0,
         GREEN,
         1e4,
-        Some(0),
+        Some(earth.id),
     );
 
-    let new_body: BodyConfig = configure_sattelite(&planet, satellite).await;
+    let new_body: BodyConfig = configure_sattelite(&earth, &satellite).await;
     println!("{:#?}", new_body);
 }

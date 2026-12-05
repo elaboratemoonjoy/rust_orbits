@@ -1,17 +1,19 @@
+use std::collections::{HashMap, hash_map};
+
 use egui_macroquad::egui::{self};
 use macroquad::prelude::*;
 
-use crate::models::SimConfig;
 use crate::models::{BodyConfig, SetupConfig};
+use crate::models::{BodyId, SimConfig};
 use crate::sat_config::configure_sattelite;
 use crate::ui::action_button::action_button;
 use crate::ui::body_config_widget::BodyConfigWidget;
 
 const SPACEBLUE: Color = Color::new(0.00, 0.00, 0.05, 1.00);
 
-fn default_bodies() -> Vec<BodyConfig> {
-    let mut bodies: Vec<BodyConfig> = vec![];
-    bodies.push(BodyConfig::new(
+fn default_bodies() -> HashMap<BodyId, BodyConfig> {
+    let mut bodies: HashMap<BodyId, BodyConfig> = HashMap::new();
+    let earth = BodyConfig::new(
         None,
         "Earth".to_owned(),
         DVec2 { x: 0.0, y: 0.0 },
@@ -20,8 +22,9 @@ fn default_bodies() -> Vec<BodyConfig> {
         BLUE,
         5.972e24,
         None,
-    ));
-    bodies.push(BodyConfig::new(
+    );
+
+    let satellite = BodyConfig::new(
         None,
         "Sattelite".to_owned(),
         DVec2 {
@@ -32,36 +35,33 @@ fn default_bodies() -> Vec<BodyConfig> {
         2.0,
         GREEN,
         1e4,
-        Some(bodies[0].id),
-    ));
+        Some(earth.id),
+    );
+
+    bodies.insert(earth.id, earth);
+    bodies.insert(satellite.id, satellite);
 
     bodies
 }
 
-async fn edit_body(setup_config: &mut SetupConfig, body_id: Option<u64>) {
+async fn edit_body(setup_config: &mut SetupConfig, body_id: Option<BodyId>) {
     let Some(body_id) = body_id else {
         return;
     };
 
-    let Some(body_index) = setup_config.bodies.iter().position(|x| x.id == body_id) else {
+    let Some(reference_body_id) = setup_config.bodies[&body_id].reference_body_id else {
         return;
     };
 
-    let Some(reference_body_id) = setup_config.bodies[body_index].reference_body_id else {
+    let Some(reference_body) = setup_config.bodies.get(&reference_body_id).cloned() else {
         return;
     };
 
-    let Some(reference_body) = setup_config
-        .bodies
-        .iter()
-        .find(|x| x.id == reference_body_id)
-        .cloned()
-    else {
+    let Some(body) = setup_config.bodies.get_mut(&body_id) else {
         return;
     };
 
-    let edit_body = &mut setup_config.bodies[body_index];
-    *edit_body = configure_sattelite(&reference_body, &edit_body).await;
+    *body = configure_sattelite(&reference_body, body).await;
 }
 
 pub async fn setup_simulation() -> SimConfig {
@@ -71,7 +71,7 @@ pub async fn setup_simulation() -> SimConfig {
         bodies: default_bodies(),
     };
 
-    let mut body_id_to_edit: Option<u64> = None;
+    let mut body_id_to_edit: Option<BodyId> = None;
 
     let mut start = false;
 
@@ -124,13 +124,13 @@ pub async fn setup_simulation() -> SimConfig {
                                 [ui.available_width() - 50.0, ui.available_height()],
                                 BodyConfigWidget {
                                     bodies: &mut setup_config.bodies,
-                                    body_id: &mut (i as u64),
+                                    body_id: &mut BodyId(i),
                                 },
                             );
                             let edit_button = ui.button("Edit");
 
                             if edit_button.clicked() {
-                                body_id_to_edit = Some(i);
+                                body_id_to_edit = Some(BodyId(i));
                             }
                         });
                     }
@@ -146,7 +146,7 @@ pub async fn setup_simulation() -> SimConfig {
                             let new_body = BodyConfig {
                                 ..Default::default()
                             };
-                            setup_config.bodies.push(new_body);
+                            setup_config.bodies.insert(new_body.id, new_body);
                         },
                     ));
                 });
