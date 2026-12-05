@@ -1,5 +1,3 @@
-use std::ops::RangeInclusive;
-
 use egui_macroquad::egui::{self, Response, Ui, Widget};
 
 use crate::models::BodyConfig;
