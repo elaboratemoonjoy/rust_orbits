@@ -39,6 +39,6 @@ async fn main() {
         Some(0),
     );
 
-    let new_body: BodyConfig = configure_sattelite(planet, satellite).await;
+    let new_body: BodyConfig = configure_sattelite(&planet, satellite).await;
     println!("{:#?}", new_body);
 }

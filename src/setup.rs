@@ -43,13 +43,11 @@ async fn edit_body(setup_config: &mut SetupConfig, body_id: Option<u64>) {
         return;
     };
 
-    let Some(reference_body_id) = setup_config
-        .bodies
-        .iter()
-        .find(|x| x.id == body_id)
-        .cloned()
-        .and_then(|x| x.reference_body_id)
-    else {
+    let Some(body_index) = setup_config.bodies.iter().position(|x| x.id == body_id) else {
+        return;
+    };
+
+    let Some(reference_body_id) = setup_config.bodies[body_index].reference_body_id else {
         return;
     };
 
@@ -62,12 +60,8 @@ async fn edit_body(setup_config: &mut SetupConfig, body_id: Option<u64>) {
         return;
     };
 
-    let Some(edit_body) = setup_config.bodies.iter_mut().find(|x| x.id == body_id) else {
-        return;
-    };
-
-    *edit_body = configure_sattelite(reference_body.clone(), edit_body.clone()).await;
-    print!("{:?}", edit_body);
+    let edit_body = &mut setup_config.bodies[body_index];
+    *edit_body = configure_sattelite(&reference_body, &edit_body).await;
 }
 
 pub async fn setup_simulation() -> SimConfig {

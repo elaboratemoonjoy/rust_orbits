@@ -26,7 +26,7 @@ fn draw_xy_axis() {
     );
 }
 
-pub async fn configure_sattelite(planet: BodyConfig, satellite: BodyConfig) -> BodyConfig {
+pub async fn configure_sattelite(planet: &BodyConfig, satellite: &BodyConfig) -> BodyConfig {
     let offset = Vec2 {
         x: screen_width() / 2.0,
         y: screen_height() / 2.0,
@@ -36,7 +36,7 @@ pub async fn configure_sattelite(planet: BodyConfig, satellite: BodyConfig) -> B
 
     let mut angle: f32 = 0.0;
 
-    let mut name = satellite.name;
+    let mut name = satellite.name.clone();
     let mut sat_radius = satellite.radius;
     let mut sat_mass = satellite.mass;
     let mut current_colour: Color = satellite.colour;
