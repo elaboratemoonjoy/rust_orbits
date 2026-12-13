@@ -37,7 +37,7 @@ pub async fn run_sim(config: SimConfig) {
     let screen_center: Vec2 = vec2(screen_width() / 2.0, screen_height() / 2.0);
     let mut offset_x = screen_center.x;
     let mut offset_y = screen_center.y;
-    let meters_per_pixel = 1e5;
+    let mut meters_per_pixel = 1e5;
 
     let physics_hz = config.physics_hz;
     let physics_interval = 1.0 / physics_hz;
@@ -106,15 +106,21 @@ pub async fn run_sim(config: SimConfig) {
             draw_circle(pixel_x + offset_x, pixel_y + offset_y, pixel_r, colour);
         }
 
+        let (_, mouse_wheel_y) = mouse_wheel();
+        meters_per_pixel += mouse_wheel_y as f64 * 10000.0 * -1.0;
+
+        if is_mouse_button_down(MouseButton::Left) {
+            dragging = true;
+        }
+
+        if is_mouse_button_released(MouseButton::Left) {
+            dragging = false;
+        }
+
         if dragging {
             let delta = mouse_delta_position() * -screen_center;
             offset_x += delta.x;
             offset_y += delta.y;
-        }
-        if is_mouse_button_down(MouseButton::Left) {
-            dragging = true;
-        } else {
-            dragging = false;
         }
 
         draw_text(
