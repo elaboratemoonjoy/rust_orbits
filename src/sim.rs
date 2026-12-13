@@ -34,8 +34,9 @@ fn draw_background_stars(stars: &Vec<Star>) {
 }
 
 pub async fn run_sim(config: SimConfig) {
-    let offset_x = screen_width() / 2.0;
-    let offset_y = screen_height() / 2.0;
+    let screen_center: Vec2 = vec2(screen_width() / 2.0, screen_height() / 2.0);
+    let mut offset_x = screen_center.x;
+    let mut offset_y = screen_center.y;
     let meters_per_pixel = 1e5;
 
     let physics_hz = config.physics_hz;
@@ -47,6 +48,8 @@ pub async fn run_sim(config: SimConfig) {
     let mut sim_time: f64 = 0.0;
 
     let stars: Vec<Star> = generate_background_stars();
+
+    let mut dragging: bool = false;
 
     let mut bodies = config.bodies;
 
@@ -101,6 +104,17 @@ pub async fn run_sim(config: SimConfig) {
             }
             let colour = body.colour;
             draw_circle(pixel_x + offset_x, pixel_y + offset_y, pixel_r, colour);
+        }
+
+        if dragging {
+            let delta = mouse_delta_position() * -screen_center;
+            offset_x += delta.x;
+            offset_y += delta.y;
+        }
+        if is_mouse_button_down(MouseButton::Left) {
+            dragging = true;
+        } else {
+            dragging = false;
         }
 
         draw_text(
