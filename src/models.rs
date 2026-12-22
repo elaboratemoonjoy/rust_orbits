@@ -5,21 +5,45 @@ use std::{
 };
 
 use macroquad::prelude::{Color, DVec2};
+use serde::{Deserialize, Serialize};
 
 const G: f64 = 6.67430e-11;
 
 static NEXT_BODY_ID: AtomicU64 = AtomicU64::new(0);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+mod color_serde {
+    use macroquad::prelude::Color;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S>(color: &Color, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        (color.r, color.g, color.b, color.a).serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<Color, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let (r, g, b, a) = <(f32, f32, f32, f32)>::deserialize(deserializer)?;
+
+        Ok(Color::new(r, g, b, a))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct BodyId(pub u64);
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BodyConfig {
     pub id: BodyId,
     pub name: String,
     pub pos: DVec2,
     pub vel: DVec2,
     pub radius: f64,
+
+    #[serde(with = "color_serde")]
     pub colour: Color,
     pub mass: f64,
     pub grav_param: f64,
@@ -162,7 +186,7 @@ impl From<SetupConfig> for SimConfig {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, Serialize, Deserialize)]
 pub struct SetupConfig {
     pub timewarp: f64,
     pub physics_hz: f64,

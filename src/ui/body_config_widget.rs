@@ -81,7 +81,7 @@ impl<'a> Widget for BodyConfigWidget<'a> {
                                 "None",
                             );
 
-                            for (body_option) in reference_body_options.iter() {
+                            for body_option in reference_body_options.iter() {
                                 ui.selectable_value(
                                     &mut body.reference_body_id,
                                     Some(body_option.0),

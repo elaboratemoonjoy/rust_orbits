@@ -1,4 +1,9 @@
-use std::collections::{HashMap, hash_map};
+use std::collections::HashMap;
+use std::fs::File;
+use std::{env, fs};
+
+use rfd::FileDialog;
+use serde_json::json;
 
 use egui_macroquad::egui::{self};
 use macroquad::prelude::*;
@@ -8,6 +13,7 @@ use crate::models::{BodyId, SimConfig};
 use crate::sat_config::configure_sattelite;
 use crate::ui::action_button::action_button;
 use crate::ui::body_config_widget::BodyConfigWidget;
+use std::io::Write;
 
 const SPACEBLUE: Color = Color::new(0.00, 0.00, 0.05, 1.00);
 
@@ -92,6 +98,50 @@ pub async fn setup_simulation() -> SimConfig {
                     );
                 });
 
+                ui.horizontal(|ui| {
+                    ui.add(action_button(
+                        egui::RichText::new("Load")
+                            .size(12.0)
+                            .color(egui::Color32::WHITE),
+                        egui::Color32::from_rgb(0, 100, 0),
+                        (50.0, 25.0).into(),
+                        5.0.into(),
+                        || {
+                            if let Some(file) = FileDialog::new()
+                                .set_directory(env::current_dir().unwrap())
+                                .add_filter("Setup files", &["json"])
+                                .pick_file()
+                            {
+                                match fs::read_to_string(&file) {
+                                    Ok(content) => {
+                                        setup_config = serde_json::from_str(&content).unwrap();
+                                    }
+                                    Err(error) => {
+                                        println!("{}", error)
+                                    }
+                                }
+                            }
+                        },
+                    ));
+                    ui.add(action_button(
+                        egui::RichText::new("Save")
+                            .size(12.0)
+                            .color(egui::Color32::WHITE),
+                        egui::Color32::from_rgb(0, 100, 0),
+                        (50.0, 25.0).into(),
+                        5.0.into(),
+                        || {
+                            if let Some(path) = FileDialog::new()
+                                .set_directory(env::current_dir().unwrap())
+                                .add_filter("Setup files", &["json"])
+                                .save_file()
+                            {
+                                std::fs::write(path, json!(setup_config).to_string()).unwrap();
+                            }
+                        },
+                    ));
+                });
+
                 egui::ComboBox::from_label("Select time warp")
                     .selected_text(format!("{:?}", setup_config.timewarp))
                     .show_ui(ui, |ui| {
@@ -116,7 +166,6 @@ pub async fn setup_simulation() -> SimConfig {
                     });
 
                 ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {
-                    // Create rows for each body
                     for i in 0..setup_config.bodies.len() {
                         let i = i as u64;
                         ui.horizontal(|ui| {
@@ -173,6 +222,7 @@ pub async fn setup_simulation() -> SimConfig {
         egui_macroquad::draw();
         next_frame().await;
     }
-
+    let mut w = File::create("test.json").unwrap();
+    write!(&mut w, "{}", json!(setup_config).to_string()).unwrap();
     return SimConfig::from(setup_config);
 }
